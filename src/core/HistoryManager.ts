@@ -523,11 +523,6 @@ export class HistoryManager {
 
     this.bulkOperations.unshift(bulkOp);
 
-    // Limit bulk operations history
-    if (this.bulkOperations.length > HISTORY_CONSTANTS.MAX_BULK_OPERATIONS) {
-      this.bulkOperations.pop();
-    }
-
     return bulkOperationId;
   }
 
@@ -544,6 +539,12 @@ export class HistoryManager {
         const index = this.bulkOperations.indexOf(bulkOp);
         this.bulkOperations.splice(index, 1);
       }
+    }
+
+    // Limit bulk operations history once empty runs are gone, so a run that
+    // moves nothing does not push out the oldest recorded operation.
+    if (this.bulkOperations.length > HISTORY_CONSTANTS.MAX_BULK_OPERATIONS) {
+      this.bulkOperations.length = HISTORY_CONSTANTS.MAX_BULK_OPERATIONS;
     }
 
     this.currentBulkOperationId = null;
