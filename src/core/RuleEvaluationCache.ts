@@ -22,14 +22,17 @@ export class RuleEvaluationCache {
   /**
    * Recompute the rules hash from the current configuration.
    * Must be called whenever rules or filters change.
-   * @returns true when the hash changed and the cache was invalidated.
+   * @returns true when the rules changed since the last call. The first call
+   * returns false: loading the rules is not a change.
    */
   public updateRulesHash(rulesV2: RuleV2[], filters: Filter[]): boolean {
     const newHash = this.computeRulesHash(rulesV2, filters);
     if (newHash !== this.currentRulesHash) {
+      // The first hash, set when the plugin loads, is not a rule change.
+      const isFirstHash = this.currentRulesHash === '';
       this.currentRulesHash = newHash;
       this.invalidateAll();
-      return true;
+      return !isFirstHash;
     }
     return false;
   }
