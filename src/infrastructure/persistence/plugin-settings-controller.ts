@@ -100,8 +100,21 @@ async function writeIfChanged(
   if (lastPersistedJson.get(plugin) === json) {
     return;
   }
-  await plugin.saveData(plugin.pluginData);
+  const previous = lastPersistedJson.get(plugin);
   lastPersistedJson.set(plugin, json);
+  try {
+    await plugin.saveData(plugin.pluginData);
+  } catch (error) {
+    // Keep the next save from being skipped after a failed write.
+    if (lastPersistedJson.get(plugin) === json) {
+      if (previous === undefined) {
+        lastPersistedJson.delete(plugin);
+      } else {
+        lastPersistedJson.set(plugin, previous);
+      }
+    }
+    throw error;
+  }
 }
 
 export async function validateAndRepairPluginData(

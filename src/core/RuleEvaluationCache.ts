@@ -18,6 +18,7 @@ export class RuleEvaluationCache {
   private cache: Map<string, CacheEntry> = new Map();
   private dirtyFiles: Set<string> = new Set();
   private currentRulesHash = '';
+  private hasRulesHash = false;
 
   /**
    * Recompute the rules hash from the current configuration.
@@ -27,9 +28,10 @@ export class RuleEvaluationCache {
    */
   public updateRulesHash(rulesV2: RuleV2[], filters: Filter[]): boolean {
     const newHash = this.computeRulesHash(rulesV2, filters);
-    if (newHash !== this.currentRulesHash) {
+    if (!this.hasRulesHash || newHash !== this.currentRulesHash) {
       // The first hash, set when the plugin loads, is not a rule change.
-      const isFirstHash = this.currentRulesHash === '';
+      const isFirstHash = !this.hasRulesHash;
+      this.hasRulesHash = true;
       this.currentRulesHash = newHash;
       this.invalidateAll();
       return !isFirstHash;

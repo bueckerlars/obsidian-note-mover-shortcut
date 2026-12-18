@@ -67,4 +67,15 @@ describe('savePersistedSettings', () => {
 
     expect(secondRun.saveData).not.toHaveBeenCalled();
   });
+
+  it('writes again after a failed write', async () => {
+    const plugin = createPlugin(undefined);
+    plugin.pluginData = storedPluginData();
+    vi.mocked(plugin.saveData).mockRejectedValueOnce(new Error('disk full'));
+
+    await expect(savePersistedSettings(plugin)).rejects.toThrow('disk full');
+    await savePersistedSettings(plugin);
+
+    expect(plugin.saveData).toHaveBeenCalledTimes(2);
+  });
 });
