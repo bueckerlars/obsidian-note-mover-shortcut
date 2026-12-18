@@ -108,7 +108,7 @@ export class RuleMigrationService {
 
     // Validate the migrated trigger
     // For properties with propertyType, validate against propertyType instead of criteriaType
-    let isValidOperator = false;
+    let isValidOperator: boolean;
     if (
       triggerMapping.criteriaType === 'properties' &&
       triggerMapping.propertyType

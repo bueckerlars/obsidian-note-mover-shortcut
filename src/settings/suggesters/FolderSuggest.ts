@@ -146,7 +146,7 @@ export class FolderSuggest extends AbstractInputSuggest<FolderOrTemplateSuggesti
 
     const matched: FolderOrTemplateSuggestion[] = [];
     for (const folder of folders) {
-      if (folder.path.toLowerCase().contains(lowerCaseInputStr)) {
+      if (folder.path.toLowerCase().includes(lowerCaseInputStr)) {
         matched.push({ kind: 'folder', folder });
         if (
           matched.length >=

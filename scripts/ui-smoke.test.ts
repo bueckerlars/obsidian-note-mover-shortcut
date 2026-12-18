@@ -426,7 +426,7 @@ describe('CdpWebSocket', () => {
     const server = net.createServer(socket => {
       let pending = Buffer.alloc(0);
       let accepted = false;
-      socket.on('data', chunk => {
+      socket.on('data', (chunk: Buffer) => {
         pending = Buffer.concat([pending, chunk]);
         if (!accepted) {
           const end = pending.indexOf('\r\n\r\n');
