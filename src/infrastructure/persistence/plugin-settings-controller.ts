@@ -30,6 +30,7 @@ export async function loadPersistedSettings(
 
   if (looksLikePluginDataRoot(savedData)) {
     plugin.pluginData = savedData as PluginData;
+    lastPersistedJson.set(plugin, JSON.stringify(savedData));
   } else {
     await backupLegacyDataJson(plugin);
     plugin.pluginData = migrateFromLegacy(savedData || {});
@@ -81,7 +82,39 @@ export async function savePersistedSettings(
   delete settings.legacyMigrationDismissed;
   delete settings.enableRuleV2;
 
-  await plugin.saveData(plugin.pluginData);
+  await writeIfChanged(plugin);
+}
+
+/** Last JSON written to (or read from) data.json, per plugin instance. */
+const lastPersistedJson = new WeakMap<Plugin, string>();
+
+/**
+ * Writes data.json only when its content changed. Periodic runs that move
+ * nothing used to rewrite an identical file every few minutes; on synced
+ * vaults (iCloud, Syncthing) each rewrite can become a conflict copy.
+ */
+async function writeIfChanged(
+  plugin: PluginWithPersistedSettings
+): Promise<void> {
+  const json = JSON.stringify(plugin.pluginData);
+  if (lastPersistedJson.get(plugin) === json) {
+    return;
+  }
+  const previous = lastPersistedJson.get(plugin);
+  lastPersistedJson.set(plugin, json);
+  try {
+    await plugin.saveData(plugin.pluginData);
+  } catch (error) {
+    // Keep the next save from being skipped after a failed write.
+    if (lastPersistedJson.get(plugin) === json) {
+      if (previous === undefined) {
+        lastPersistedJson.delete(plugin);
+      } else {
+        lastPersistedJson.set(plugin, previous);
+      }
+    }
+    throw error;
+  }
 }
 
 export async function validateAndRepairPluginData(

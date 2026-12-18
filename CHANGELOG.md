@@ -2,6 +2,16 @@
 
 ## [1.4.5](https://github.com/bueckerlars/obsidian-note-mover-shortcut/compare/1.4.4...1.4.5)
 
+### Release note fixes
+
+- The plugin no longer rewrites its settings file when nothing changed. Vaults synced with iCloud or Syncthing stop filling up with conflict copies such as `data 12.json`.
+
+### Fixes
+
+- **Settings file writes**: Every periodic move run saved `data.json`, even when it moved no notes and the file content was the same. On synced vaults each write can become a conflict copy, and thousands of them slow down startup on mobile. The plugin now skips a write when the data is the same as the last one it read or wrote.
+- **Move history**: A periodic run that moved nothing could push the oldest entry out of a full move history. Empty runs no longer change the history.
+- **Skipped notes**: Starting Obsidian no longer clears the list of skipped notes, which the next run then had to rebuild.
+
 ### Changes
 
 - **Dependencies**: All development dependencies are on their latest versions, including TypeScript 6, ESLint 10, Vite 8, Vitest 5, esbuild 0.28, and jsdom 31. `npm audit` reports no known vulnerabilities. The plugin behaves as before.

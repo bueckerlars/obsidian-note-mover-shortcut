@@ -37,7 +37,6 @@ export default class AdvancedNoteMoverPlugin extends Plugin {
   public vaultIndexCache!: PluginVaultIndexCache;
   public performanceTrace!: PerformanceTraceRecorder;
   public settingTab!: AdvancedNoteMoverSettingsTab;
-  private pendingSkipCacheInvalidation = false;
   /** Application-layer facades (use-cases); core logic remains on `advancedNoteMover`. */
   public appServices!: PluginApplicationServices;
 
@@ -62,10 +61,6 @@ export default class AdvancedNoteMoverPlugin extends Plugin {
     await this.conflictSkipCacheManager.prune(this.app);
     this.updateManager = new UpdateManager(this);
     this.advancedNoteMover = new AdvancedNoteMover(this);
-    if (this.pendingSkipCacheInvalidation) {
-      this.pendingSkipCacheInvalidation = false;
-      void this.advancedNoteMover.invalidateConflictSkipCacheForRuleChange();
-    }
     this.appServices = createPluginApplicationServices(this);
     this.triggerHandler = new TriggerEventHandler(this);
     this.command_handler = new CommandHandler(this);
@@ -119,12 +114,8 @@ export default class AdvancedNoteMoverPlugin extends Plugin {
       s.rulesV2 ?? [],
       s.filters.filter
     );
-    if (rulesChanged) {
-      if (this.advancedNoteMover) {
-        void this.advancedNoteMover.invalidateConflictSkipCacheForRuleChange();
-      } else {
-        this.pendingSkipCacheInvalidation = true;
-      }
+    if (rulesChanged && this.advancedNoteMover) {
+      void this.advancedNoteMover.invalidateConflictSkipCacheForRuleChange();
     }
   }
 

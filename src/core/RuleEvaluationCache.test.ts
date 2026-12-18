@@ -40,6 +40,16 @@ describe('RuleEvaluationCache', () => {
     expect(cache.getCachedDestination('notes/a.md')).toBeUndefined();
   });
 
+  it('reports a rule change only after the first hash', () => {
+    const cache = new RuleEvaluationCache();
+
+    expect(cache.updateRulesHash([baseRule], [])).toBe(false);
+    expect(cache.updateRulesHash([baseRule], [])).toBe(false);
+
+    const updatedRule = { ...baseRule, destination: 'archive' };
+    expect(cache.updateRulesHash([updatedRule], [])).toBe(true);
+  });
+
   it('invalidateAll forces re-evaluation even when rules hash is unchanged', () => {
     const cache = new RuleEvaluationCache();
     cache.updateRulesHash([baseRule], []);
