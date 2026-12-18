@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "baseUrl": ".",
+    "paths": { "src/*": ["./src/*"], "main": ["./main.ts"] },
     "inlineSourceMap": true,
     "inlineSources": true,
     "module": "ESNext",

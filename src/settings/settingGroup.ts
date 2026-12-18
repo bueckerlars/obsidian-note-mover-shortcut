@@ -72,7 +72,10 @@ function headingControl(listEl: HTMLElement): HTMLElement | null {
   const control = listEl.parentElement?.querySelector(
     '.setting-item-heading .setting-item-control'
   );
-  return control?.instanceOf(HTMLElement) ? control : null;
+  // Namespace check works across popout windows, unlike a native instanceof before Obsidian 1.16.
+  return control?.namespaceURI === 'http://www.w3.org/1999/xhtml'
+    ? (control as HTMLElement)
+    : null;
 }
 
 function addDescription(

@@ -316,10 +316,8 @@ export abstract class BaseModal extends Modal {
 
 function isHtmlElement(node: Element | null): node is HTMLElement {
   if (!node) return false;
-  if (typeof node.instanceOf === 'function') {
-    return node.instanceOf(HTMLElement);
-  }
-  return false;
+  // Namespace check works across popout windows, unlike a native instanceof before Obsidian 1.16.
+  return node.namespaceURI === 'http://www.w3.org/1999/xhtml';
 }
 
 function currentDocument(): Document {
