@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.5](https://github.com/bueckerlars/obsidian-note-mover-shortcut/compare/1.4.4...1.4.5)
+
+### Changes
+
+- **Dependencies**: All development dependencies are on their latest versions, including TypeScript 6, ESLint 10, Vite 8, Vitest 5, esbuild 0.28, and jsdom 31. `npm audit` reports no known vulnerabilities. The plugin behaves as before.
+- **Build and CI**: CI and release builds run on Node.js 26, because Vitest 5 and jsdom 31 no longer support Node.js 20. The TypeScript config uses `paths` instead of `baseUrl`, which TypeScript 6 deprecates.
+- **Code checks**: Two element checks no longer use Obsidian's deprecated `instanceOf`. They check the element's namespace instead, which still works in popout windows on older Obsidian versions.
+
 ## [1.4.4](https://github.com/bueckerlars/obsidian-note-mover-shortcut/compare/1.4.3...1.4.4)
 
 ### Fixes
